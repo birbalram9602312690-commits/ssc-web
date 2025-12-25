@@ -12,8 +12,8 @@ function Navbar({ theme, toggleTheme }) {
 
   const menuItems = [
     { path: '/', label: 'Home' },
+    { path: '/courses', label: 'Courses' },
     { path: '/about', label: 'About Us' },
-    { path: '/#courses', label: 'Courses' },
     { path: '/#contact', label: 'Contact' },
   ];
 
