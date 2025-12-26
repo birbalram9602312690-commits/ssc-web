@@ -14,7 +14,7 @@ function Navbar({ theme, toggleTheme }) {
     { path: '/', label: 'Home' },
     { path: '/courses', label: 'Courses' },
     { path: '/about', label: 'About Us' },
-    { path: '/#contact', label: 'Contact' },
+    { path: '/#contact', label: 'Inquiry' },
   ];
 
   return (

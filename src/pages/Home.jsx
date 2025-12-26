@@ -1,7 +1,54 @@
-import React from 'react';
-import { BookOpen, Monitor, Keyboard, CheckCircle, ArrowRight, MapPin, Phone, Mail, Star, Award, Users } from 'lucide-react';
+import React, { useState } from 'react';
+import { BookOpen, Monitor, Keyboard, CheckCircle, ArrowRight, MapPin, Phone, Mail, Star, Award, Users, Loader2 } from 'lucide-react';
 
 function Home() {
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    message: ''
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState(null);
+
+  // REPLACE THIS with your Google Apps Script Web App URL
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyp4zOpKsqIsGx0krhMLMBTRzoTjfRIwxJp75eU4N5c_boP3sV51BZANgqpM8zgs-59/exec'; 
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setSubmitStatus(null);
+
+    try {
+      if (SCRIPT_URL === '#') {
+        throw new Error("Please configure the SCRIPT_URL with your Google Apps Script URL.");
+      }
+
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      setSubmitStatus('success');
+      setFormData({ firstName: '', lastName: '', email: '', phone: '', message: '' });
+    } catch (error) {
+      console.error('Error submitting inquiry:', error);
+      setSubmitStatus('error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const courses = [
     {
       id: 'rscit',
@@ -267,7 +314,7 @@ function Home() {
         </div>
       </section>
 
-      {/* Contact Section */}
+      {/* Inquiry Section */}
       <section id="contact" className="py-24 bg-white dark:bg-slate-900 transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-slate-900 dark:bg-black rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row">
@@ -276,8 +323,8 @@ function Home() {
                <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10"></div>
                
                <div>
-                 <h3 className="text-3xl font-heading font-bold mb-2">Get in Touch</h3>
-                 <p className="text-slate-400 mb-8">We'd love to hear from you.</p>
+                 <h3 className="text-3xl font-heading font-bold mb-2">Send an Inquiry</h3>
+                 <p className="text-slate-400 mb-8">Have questions? Our team is here to help you choose the right course.</p>
                  
                  <div className="space-y-6">
                     <div className="flex items-start gap-4">
@@ -310,31 +357,91 @@ function Home() {
             </div>
 
             <div className="p-12 md:w-1/2 bg-white dark:bg-slate-900">
-               <form className="space-y-4">
+               <form onSubmit={handleSubmit} className="space-y-4">
                  <div className="grid grid-cols-2 gap-4">
                    <div className="space-y-2">
                      <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase">First Name</label>
-                     <input type="text" className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:border-teal-500 transition-colors" />
+                     <input 
+                        type="text" 
+                        name="firstName"
+                        required
+                        value={formData.firstName}
+                        onChange={handleChange}
+                        className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:border-teal-500 transition-colors" 
+                      />
                    </div>
                    <div className="space-y-2">
                      <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase">Last Name</label>
-                     <input type="text" className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:border-teal-500 transition-colors" />
+                     <input 
+                        type="text" 
+                        name="lastName"
+                        required
+                        value={formData.lastName}
+                        onChange={handleChange}
+                        className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:border-teal-500 transition-colors" 
+                      />
                    </div>
+                 </div>
+
+                 <div className="space-y-2">
+                   <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase">Email Address</label>
+                   <input 
+                      type="email" 
+                      name="email"
+                      required
+                      value={formData.email}
+                      onChange={handleChange}
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:border-teal-500 transition-colors" 
+                    />
                  </div>
                  
                  <div className="space-y-2">
                    <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase">Phone</label>
-                   <input type="tel" className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:border-teal-500 transition-colors" />
+                   <input 
+                      type="tel" 
+                      name="phone"
+                      required
+                      value={formData.phone}
+                      onChange={handleChange}
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:border-teal-500 transition-colors" 
+                    />
                  </div>
                  
                  <div className="space-y-2">
                    <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase">Message</label>
-                   <textarea rows="3" className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:border-teal-500 transition-colors"></textarea>
+                   <textarea 
+                      rows="3" 
+                      name="message"
+                      required
+                      value={formData.message}
+                      onChange={handleChange}
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-slate-900 dark:text-white focus:outline-none focus:border-teal-500 transition-colors"
+                    ></textarea>
                  </div>
                  
-                 <button type="submit" className="w-full py-4 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg transition-colors shadow-lg shadow-teal-500/30">
-                   Send Message
+                 <button 
+                    type="submit" 
+                    disabled={isSubmitting}
+                    className="w-full py-4 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-lg transition-colors shadow-lg shadow-teal-500/30 flex items-center justify-center gap-2 disabled:opacity-70"
+                 >
+                   {isSubmitting ? (
+                     <>
+                       <Loader2 size={20} className="animate-spin" />
+                       Sending...
+                     </>
+                   ) : 'Submit Inquiry'}
                  </button>
+
+                 {submitStatus === 'success' && (
+                   <p className="text-sm font-bold text-green-600 dark:text-green-400 text-center animate-fade-in-up">
+                     Inquiry submitted successfully! We'll contact you soon.
+                   </p>
+                 )}
+                 {submitStatus === 'error' && (
+                   <p className="text-sm font-bold text-red-600 dark:text-red-400 text-center animate-fade-in-up">
+                     Something went wrong. Please try again later.
+                   </p>
+                 )}
                </form>
             </div>
           </div>
